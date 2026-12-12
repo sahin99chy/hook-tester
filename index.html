@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hook Tester - Score your first line before you post it</title>
+<meta name="description" content="Paste a hook, pick a platform, get a score, four sub-scores, what to cut, and three sharper rewrites. Built during Merry Shipmas 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0b09;
+    --bg-2:#101208;
+    --card:#14160f;
+    --card-2:#191c12;
+    --line:rgba(255,255,255,.09);
+    --line-strong:rgba(132,204,22,.35);
+    --text:#f5f7f0;
+    --muted:#a8ad9d;
+    --faint:#7c8171;
+    --lime:#84cc16;
+    --lime-bright:#a3e635;
+    --lime-dim:rgba(132,204,22,.14);
+    --amber:#f5c044;
+    --red:#f26d5b;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Inter",system-ui,-apple-system,sans-serif;
+    line-height:1.55;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  /* ambient glow + grain */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(720px 420px at 82% -8%, rgba(132,204,22,.16), transparent 62%),
+      radial-gradient(560px 380px at -10% 32%, rgba(132,204,22,.07), transparent 60%),
+      radial-gradient(900px 600px at 50% 115%, rgba(132,204,22,.08), transparent 65%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:0 20px 72px}
+
+  /* header */
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0 8px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:12px;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:1.15rem;letter-spacing:-.01em}
+  .logo-mark{
+    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;
+    background:linear-gradient(145deg,var(--lime-bright),var(--lime));
+    box-shadow:0 6px 22px rgba(132,204,22,.35);
+  }
+  .logo-mark svg{width:21px;height:21px}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    border:1px solid var(--line-strong);background:var(--lime-dim);
+    color:var(--lime-bright);border-radius:999px;padding:6px 14px;
+    font-size:.8rem;font-weight:600;letter-spacing:.02em;
+  }
+  .badge svg{width:14px;height:14px;flex:none}
+
+  /* hero */
+  .hero{padding:52px 0 34px;max-width:760px}
+  .hero h1{
+    font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:-.03em;
+    font-size:clamp(2.5rem,6.4vw,4.3rem);line-height:1.04;
+  }
+  .hero h1 .hl{color:var(--lime-bright)}
+  .hero p{margin-top:18px;font-size:clamp(1.02rem,2vw,1.18rem);color:var(--muted);max-width:620px}
+
+  /* cards */
+  .card{
+    background:linear-gradient(180deg,var(--card-2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:clamp(20px,3.4vw,34px);
+    box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .label{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:12px;display:block}
+
+  textarea{
+    width:100%;min-height:104px;resize:vertical;
+    background:rgba(0,0,0,.38);border:1px solid var(--line);border-radius:14px;
+    color:var(--text);font:inherit;font-size:1.12rem;line-height:1.5;
+    padding:16px 18px;transition:border-color .2s, box-shadow .2s;
+  }
+  textarea::placeholder{color:#5d6252}
+  textarea:focus{outline:none;border-color:var(--lime);box-shadow:0 0 0 3px rgba(132,204,22,.22)}
+
+  .count-row{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.86rem;color:var(--muted)}
+  .count-row b{color:var(--text);font-weight:600}
+  .count-row .sweet{color:var(--lime-bright);font-weight:600}
+  .count-row .over{color:var(--amber);font-weight:600}
+
+  /* platform pills */
+  .platforms{display:flex;flex-wrap:wrap;gap:9px}
+  .platforms input{position:absolute;opacity:0;pointer-events:none}
+  .platforms label{
+    cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.03);
+    color:var(--muted);border-radius:999px;padding:9px 16px;font-size:.92rem;font-weight:500;
+    transition:all .18s;user-select:none;
+  }
+  .platforms label:hover{border-color:rgba(255,255,255,.28);color:var(--text)}
+  .platforms input:checked + label{
+    background:var(--lime);border-color:var(--lime);color:#141a05;font-weight:700;
+    box-shadow:0 6px 20px rgba(132,204,22,.32);
+  }
+  .platforms input:focus-visible + label{outline:2px solid var(--lime-bright);outline-offset:2px}
+
+  .cta-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:28px}
+  .btn-primary{
+    appearance:none;border:none;cursor:pointer;
+    background:linear-gradient(145deg,var(--lime-bright),var(--lime));
+    color:#141a05;font:inherit;font-weight:700;font-size:1.05rem;
+    padding:15px 32px;border-radius:14px;
+    box-shadow:0 10px 30px rgba(132,204,22,.35);
+    transition:transform .15s, box-shadow .15s, filter .15s;
+    display:inline-flex;align-items:center;gap:10px;
+  }
+  .btn-primary:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 14px 36px rgba(132,204,22,.45)}
+  .btn-primary:active{transform:translateY(0)}
+  .btn-primary:focus-visible{outline:3px solid var(--lime-bright);outline-offset:3px}
+  .btn-primary svg{width:19px;height:19px}
+  .cta-note{color:var(--faint);font-size:.88rem}
+
+  /* examples */
+  .examples{margin-top:26px;padding-top:22px;border-top:1px dashed var(--line)}
+  .examples .label{margin-bottom:10px}
+  .example-chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{
+    appearance:none;cursor:pointer;font:inherit;font-size:.88rem;text-align:left;
+    border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);
+    border-radius:12px;padding:9px 14px;transition:all .18s;max-width:100%;
+  }
+  .chip:hover{border-color:var(--line-strong);color:var(--text);background:var(--lime-dim)}
+  .chip:focus-visible{outline:2px solid var(--lime-bright);outline-offset:2px}
+  .chip .tag{color:var(--lime-bright);font-weight:700;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-right:8px}
+
+  /* results */
+  #results{display:none;margin-top:26px}
+  #results.show{display:block}
+  .reveal{opacity:0;transform:translateY(16px)}
+  #results.show .reveal{animation:rise .55s cubic-bezier(.22,.9,.3,1) forwards}
+  #results.show .reveal:nth-child(2){animation-delay:.08s}
+  #results.show .reveal:nth-child(3){animation-delay:.16s}
+  #results.show .reveal:nth-child(4){animation-delay:.24s}
+  @keyframes rise{to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1;transform:none}
+    #results.show .reveal{animation:none}
+    html{scroll-behavior:auto}
+  }
+
+  .score-grid{display:grid;grid-template-columns:250px 1fr;gap:clamp(22px,4vw,44px);align-items:center}
+  @media (max-width:720px){.score-grid{grid-template-columns:1fr;justify-items:center;text-align:center}}
+  .ring-wrap{position:relative;width:216px;height:216px;flex:none}
+  .ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring-track{fill:none;stroke:rgba(255,255,255,.08);stroke-width:13}
+  .ring-value{fill:none;stroke:var(--lime);stroke-width:13;stroke-linecap:round;transition:stroke-dashoffset 1.1s cubic-bezier(.22,.9,.3,1), stroke .4s}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring-score{font-family:"Space Grotesk",sans-serif;font-size:4.1rem;font-weight:700;line-height:1;letter-spacing:-.03em}
+  .ring-of{color:var(--faint);font-size:.85rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+  .verdict{font-family:"Space Grotesk",sans-serif;font-size:clamp(1.55rem,3.4vw,2.15rem);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+  .verdict-sub{color:var(--muted);margin-top:10px;max-width:520px}
+  @media (max-width:720px){.verdict-sub{margin-left:auto;margin-right:auto}}
+  .tested-hook{
+    margin-top:18px;border-left:3px solid var(--lime);background:rgba(0,0,0,.3);
+    border-radius:0 12px 12px 0;padding:12px 16px;color:var(--text);font-size:1rem;text-align:left;
+  }
+  .tested-hook .meta{display:block;color:var(--faint);font-size:.8rem;margin-top:5px;letter-spacing:.04em}
+
+  /* sub-scores */
+  .subs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+  @media (max-width:720px){.subs{grid-template-columns:1fr}}
+  .sub{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .sub-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .sub-name{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:1.05rem;display:flex;align-items:center;gap:9px}
+  .sub-name svg{width:18px;height:18px;color:var(--lime-bright);flex:none}
+  .sub-score{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:1.35rem}
+  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin:12px 0 11px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;width:0;transition:width 1s cubic-bezier(.22,.9,.3,1)}
+  .sub-why{color:var(--muted);font-size:.92rem}
+
+  /* sections */
+  .section{margin-top:26px}
+  .section h2{font-family:"Space Grotesk",sans-serif;font-size:1.45rem;font-weight:700;letter-spacing:-.015em;display:flex;align-items:center;gap:11px}
+  .section h2 svg{width:22px;height:22px;color:var(--lime-bright);flex:none}
+  .section .lede{color:var(--muted);margin-top:6px;font-size:.96rem}
+
+  .cut-list{list-style:none;margin-top:16px;display:grid;gap:10px}
+  .cut-list li{
+    display:flex;gap:12px;align-items:flex-start;
+    background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:14px 17px;
+    font-size:.97rem;color:#e8ebdf;
+  }
+  .cut-list li svg{width:19px;height:19px;flex:none;margin-top:2px;color:var(--amber)}
+  .cut-list li.good svg{color:var(--lime-bright)}
+  .cut-list q{color:var(--lime-bright);font-weight:600;quotes:"“" "”"}
+
+  .rewrites{display:grid;gap:14px;margin-top:16px}
+  .rewrite{
+    display:flex;gap:16px;align-items:center;justify-content:space-between;
+    background:linear-gradient(180deg,rgba(132,204,22,.07),rgba(0,0,0,.28));
+    border:1px solid var(--line);border-radius:16px;padding:18px 20px;
+  }
+  .rewrite:hover{border-color:var(--line-strong)}
+  .rewrite .style{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--lime-bright);margin-bottom:5px}
+  .rewrite .text{font-size:1.08rem;font-weight:600;line-height:1.4}
+  .btn-copy{
+    appearance:none;cursor:pointer;flex:none;font:inherit;font-size:.88rem;font-weight:600;
+    border:1px solid var(--line-strong);background:var(--lime-dim);color:var(--lime-bright);
+    border-radius:11px;padding:10px 16px;display:inline-flex;align-items:center;gap:8px;transition:all .18s;
+  }
+  .btn-copy:hover{background:var(--lime);color:#141a05}
+  .btn-copy:focus-visible{outline:2px solid var(--lime-bright);outline-offset:2px}
+  .btn-copy svg{width:15px;height:15px}
+
+  .share-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:26px}
+  .btn-share{
+    appearance:none;cursor:pointer;font:inherit;font-weight:700;font-size:1rem;
+    border:1px solid var(--line-strong);background:transparent;color:var(--lime-bright);
+    padding:14px 28px;border-radius:14px;display:inline-flex;align-items:center;gap:10px;transition:all .18s;
+  }
+  .btn-share:hover{background:var(--lime);color:#141a05}
+  .btn-share:focus-visible{outline:3px solid var(--lime-bright);outline-offset:3px}
+  .btn-share svg{width:18px;height:18px}
+  .toast{color:var(--lime-bright);font-weight:600;font-size:.92rem;opacity:0;transition:opacity .25s}
+  .toast.show{opacity:1}
+
+  footer{
+    margin-top:64px;padding-top:26px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    color:var(--faint);font-size:.9rem;
+  }
+  footer a{color:var(--lime-bright);text-decoration:none;font-weight:600}
+  footer a:hover{text-decoration:underline}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#141a05" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+      </span>
+      Hook Tester
+    </div>
+    <span class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 6l-4.5 6h3L6 18h12l-4.5-6h3L12 6zM12 18v4"/></svg>
+      Merry Shipmas 2026
+    </span>
+  </header>
+
+  <section class="hero">
+    <h1>Your first line decides <span class="hl">everything.</span></h1>
+    <p>Paste a hook, pick where it will live, and get a score, the exact words dragging it down, and three sharper rewrites. No signup, no waiting, runs entirely in your browser.</p>
+  </section>
+
+  <main>
+    <section class="card" aria-label="Test your hook">
+      <label class="label" for="hook-input">Your hook</label>
+      <textarea id="hook-input" maxlength="600" placeholder="Paste the first line of your post, title, subject line or email..." aria-describedby="count-row"></textarea>
+      <div class="count-row" id="count-row">
+        <span><b id="char-count">0</b> characters, <b id="word-count">0</b> words</span>
+        <span id="sweet-spot"></span>
+      </div>
+
+      <span class="label" style="margin-top:26px" id="platform-label">Where will it live?</span>
+      <div class="platforms" role="radiogroup" aria-labelledby="platform-label" id="platforms"></div>
+
+      <div class="cta-row">
+        <button class="btn-primary" id="test-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+          Test my hook
+        </button>
+        <span class="cta-note">Instant. Nothing leaves your browser.</span>
+      </div>
+
+      <div class="examples">
+        <span class="label">Try one instantly</span>
+        <div class="example-chips" id="examples"></div>
+      </div>
+    </section>
+
+    <section id="results" aria-live="polite" aria-label="Your hook results">
+      <div class="card reveal">
+        <div class="score-grid">
+          <div class="ring-wrap" role="img" aria-label="Overall hook score" id="ring-wrap">
+            <svg viewBox="0 0 216 216" aria-hidden="true">
+              <circle class="ring-track" cx="108" cy="108" r="96"></circle>
+              <circle class="ring-value" id="ring-value" cx="108" cy="108" r="96"></circle>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-score" id="ring-score">0</span>
+              <span class="ring-of">out of 100</span>
+            </div>
+          </div>
+          <div>
+            <p class="verdict" id="verdict"></p>
+            <p class="verdict-sub" id="verdict-sub"></p>
+            <blockquote class="tested-hook">
+              <span id="tested-text"></span>
+              <span class="meta" id="tested-meta"></span>
+            </blockquote>
+          </div>
+        </div>
+
+        <div class="subs" id="subs"></div>
+      </div>
+
+      <div class="card section reveal">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 19M8.5 16.2 20 5"/></svg>
+          What to cut
+        </h2>
+        <p class="lede">Specific problems found in your actual words, not generic advice.</p>
+        <ul class="cut-list" id="cut-list"></ul>
+      </div>
+
+      <div class="card section reveal">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Three sharper rewrites
+        </h2>
+        <p class="lede">Built from your own topic, in three styles that stop thumbs.</p>
+        <div class="rewrites" id="rewrites"></div>
+
+        <div class="share-row">
+          <button class="btn-share" id="copy-result" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy my result
+          </button>
+          <span class="toast" id="toast" role="status"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Built during Merry Shipmas 2026 by <a href="#" id="builder-link">Sahin</a></span>
+    <span>Hook Tester scores curiosity, clarity, specificity and stakes for six platforms.</span>
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   Hook Tester scoring engine
+   Pure rule-based analysis. No API calls, no tracking.
+   ============================================================ */
+
+var PLATFORMS = {
+  x: {
+    label: "X post", sweetMin: 40, sweetMax: 120, hardMax: 280,
+    weights: { curiosity: 0.30, clarity: 0.20, specificity: 0.25, stakes: 0.25 },
+    note: "X rewards a fast open loop. Most readers decide in under a second."
+  },
+  linkedin: {
+    label: "LinkedIn post", sweetMin: 50, sweetMax: 140, hardMax: 300,
+    weights: { curiosity: 0.28, clarity: 0.24, specificity: 0.26, stakes: 0.22 },
+    note: "LinkedIn readers skim for a lesson. Specifics beat hype here."
+  },
+  youtube: {
+    label: "YouTube title", sweetMin: 35, sweetMax: 65, hardMax: 100,
+    weights: { curiosity: 0.32, clarity: 0.16, specificity: 0.27, stakes: 0.25 },
+    note: "YouTube titles get truncated fast. Numbers and stakes earn the click."
+  },
+  tiktok: {
+    label: "TikTok / Reel first line", sweetMin: 25, sweetMax: 75, hardMax: 150,
+    weights: { curiosity: 0.36, clarity: 0.20, specificity: 0.20, stakes: 0.24 },
+    note: "The first line is spoken and read at once. Curiosity carries it."
+  },
+  newsletter: {
+    label: "Newsletter subject line", sweetMin: 20, sweetMax: 50, hardMax: 70,
+    weights: { curiosity: 0.40, clarity: 0.25, specificity: 0.15, stakes: 0.20 },
+    note: "Inboxes truncate hard. Short and curious wins the open."
+  },
+  coldemail: {
+    label: "Cold email first line", sweetMin: 30, sweetMax: 85, hardMax: 140,
+    weights: { curiosity: 0.18, clarity: 0.32, specificity: 0.34, stakes: 0.16 },
+    note: "Cold email readers punish hype. Proof you did homework wins replies."
+  }
+};
+
+var CURIOSITY_WORDS = ["how","why","secret","secrets","mistake","mistakes","stop","nobody","never","wrong","hidden","truth","instead","nearly","almost","until","discovered","learned","regret","killed","disaster","lying","lie","myth","myths","actually","before","after","quietly","silently","warning","nobody tells"];
+var CONTRAST_WORDS = ["but","instead","vs","versus","yet","rather than"];
+var FILLER_WORDS = ["just","really","very","basically","literally","simply","quite","rather","somewhat","in order to","a lot","lots of","sort of","kind of","pretty much","at the end of the day","when it comes to","in today's world","in this day and age"];
+var HEDGING_WORDS = ["maybe","perhaps","probably","possibly","might","i think","i believe","hopefully","sort of","kind of","in my opinion","just my opinion"];
+var JARGON_WORDS = ["leverage","synergy","synergies","optimize","optimise","holistic","ecosystem","paradigm","utilize","utilise","disruptive","innovative","cutting-edge","world-class","best-in-class","game-changer","game changer","revolutionary","seamless","robust","scalable","delve","unlock","supercharge","elevate","empower","streamline","actionable","thought leader","circle back","move the needle","low-hanging fruit"];
+var VAGUE_WORDS = ["things","stuff","amazing","awesome","incredible","unbelievable","best ever","ultimate","perfect","fantastic","wonderful","various","many","some","great","good","nice","cool","tips","tricks","hacks","exciting","thrilled","honored","humbled","journey","passionate","quality","solutions","content"];
+var LOSS_WORDS = ["lose","losing","lost","cost","costs","costing","waste","wasting","fail","failed","failure","mistake","mistakes","avoid","risk","killed","killing","dead","dying","broke","expensive","leak","leaking","lying","lie","wrong","regret","disaster","nearly","almost","quietly","silently","warning","penalty","fired","rejected","ignored","invisible","scroll past"];
+var GAIN_WORDS = ["save","saving","earn","earned","grow","grew","growth","double","doubled","triple","increase","increased","boost","win","wins","won","profit","revenue","subscribers","sales","leads","booked","bookings","clients","customers","views","followers","clicks","opens","replies","hired","promoted","paid"];
+var URGENCY_WORDS = ["now","today","tonight","deadline","last chance","too late","finally","never again","before it","this week","stop"];
+var DRAMATIC_WORDS = ["killed","dead","disaster","broke","fired","bankrupt","collapsed","destroyed","ruined","quit","deleted","banned"];
+var TOOL_WORDS = ["youtube","tiktok","instagram","linkedin","notion","chatgpt","excel","python","shopify","stripe","wordpress","google","meta","facebook","substack","beehiiv","canva","figma","slack","zoom","twitter","threads","whatsapp","gmail","outlook","hubspot","salesforce"];
+var TIME_UNITS = ["day","days","week","weeks","month","months","year","years","hour","hours","minute","minutes","second","seconds","night","nights","daily","weekly","monthly","yearly","tonight"];
+var CONCRETE_WORDS = ["channel","newsletter","subscribers","customers","revenue","sales","pricing","page","website","app","email","subject","open rate","followers","views","clicks","bookings","leads","cart","checkout","invoice","rent","salary","invoice","budget","inbox","profile","account","store","shop","landing page","headline","thumbnail","video","post","profile","resume","portfolio"];
+var HYPE_WORDS = ["amazing","incredible","guaranteed","free money","act now","limited time","best ever","revolutionary","secret formula","get rich","passive income","100%","no risk","miracle"];
+var GENERIC_OPENERS = /^(check out|welcome to|introducing|announcing|here is|here's|in this video|in this post|today i|hello|hi everyone|hey guys|excited to|thrilled to|proud to|happy to|pleased to|i am excited|i'm excited|just wanted to|wanted to share|sharing some|some thoughts on|thoughts on|a thread on|quick update)/i;
+
+function clamp(n) { return Math.max(0, Math.min(100, Math.round(n))); }
+
+function wordsOf(text) {
+  return text.toLowerCase().replace(/[^a-z0-9'$%\s-]/g, " ").split(/\s+/).filter(Boolean);
+}
+
+function findPhrases(text, list) {
+  var lower = " " + text.toLowerCase() + " ";
+  var found = [];
+  list.forEach(function (phrase) {
+    var pattern = new RegExp("(^|[^a-z])" + phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)", "i");
+    if (pattern.test(lower) && found.indexOf(phrase) === -1) found.push(phrase);
+  });
+  return found;
+}
+
+function numbersIn(text) {
+  var matches = text.match(/\d[\d,]*\.?\d*\s*(%|k|m|million|billion|thousand)?/gi) || [];
+  return matches.map(function (m) { return m.trim(); }).filter(Boolean);
+}
+
+function scoreCuriosity(text, ctx) {
+  var score = 30;
+  var reasons = [];
+  var triggers = findPhrases(text, CURIOSITY_WORDS);
+  if (/\?/.test(text)) { score += 13; reasons.push("it asks a question"); }
+  if (triggers.length) {
+    score += Math.min(36, triggers.length * 9);
+    reasons.push("it uses curiosity triggers like \"" + triggers.slice(0, 2).join("\" and \"") + "\"");
+  }
+  if (findPhrases(text, CONTRAST_WORDS).length) { score += 7; reasons.push("it sets up a contrast"); }
+  if (/(\.\.\.|…|:)/.test(text)) { score += 6; reasons.push("it leaves an open loop"); }
+  if (/\bI\b/.test(text)) { score += 6; reasons.push("it reads like a real story"); }
+  if (ctx.numbers.length) score += 5;
+  if (/\bday\s+\d+/i.test(text)) { score += 10; reasons.push("the day marker makes readers want the ending"); }
+  if (ctx.numbers.length && findPhrases(text, TIME_UNITS).length) score += 8;
+  var sentences = text.split(/[.!?]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+  if (sentences.length >= 2 && wordsOf(sentences[sentences.length - 1]).length <= 7) {
+    score += 8; reasons.push("the short second line lands like a punch");
+  }
+  if (/\byou(r)?\b/i.test(text)) score += 6;
+  if (/(is lying|you are wrong|your .+ is (broken|wrong|lying|killing)|nobody tells|stop doing)/i.test(text)) {
+    score += 12; reasons.push("it challenges what the reader believes");
+  }
+  if (GENERIC_OPENERS.test(text.trim())) {
+    score -= 22; reasons.push("the opener announces instead of teasing");
+  }
+  if (findPhrases(text, ["amazing","incredible","best ever","unbelievable"]).length) score -= 8;
+  if (!triggers.length && !/\?/.test(text)) {
+    score -= 6; reasons.push("nothing is left unanswered");
+  }
+  var why;
+  if (score >= 70) why = "Strong pull because " + (reasons[0] || "it opens a loop readers want closed") + ".";
+  else if (score >= 45) why = "Some pull here" + (reasons.length ? ", " + reasons[0] : "") + ", but the loop could be tighter.";
+  else why = "Weak pull: " + (reasons[reasons.length - 1] || "nothing is left unanswered") + ".";
+  return { score: clamp(score), why: why, triggers: triggers };
+}
+
+function scoreClarity(text, ctx, platform) {
+  var score = 62;
+  var len = text.trim().length;
+  var wordCount = ctx.words.length;
+  var reasons = [];
+  if (len >= platform.sweetMin && len <= platform.sweetMax) {
+    score += 22; reasons.push("the length sits in the sweet spot");
+  } else if (len < platform.sweetMin) {
+    score -= len < platform.sweetMin * 0.55 ? 16 : 7;
+    reasons.push("it is shorter than the sweet spot, so it may read as thin");
+  } else {
+    var over = (len - platform.sweetMax) / platform.sweetMax;
+    var penalty = Math.min(38, Math.round(over * 65));
+    if (platform === PLATFORMS.newsletter) penalty = Math.round(penalty * 1.6);
+    if (platform === PLATFORMS.youtube) penalty = Math.round(penalty * 1.3);
+    score -= penalty;
+    reasons.push("it runs past the sweet spot and risks truncation");
+  }
+  if (wordCount > 32) { score -= 20; reasons.push("too many ideas are competing in one line"); }
+  else if (wordCount > 22) { score -= 11; reasons.push("it rambles a little"); }
+  var fillers = findPhrases(text, FILLER_WORDS);
+  if (fillers.length) {
+    score -= Math.min(24, fillers.length * 6);
+    reasons.push("filler like \"" + fillers[0] + "\" softens it");
+  }
+  var hedges = findPhrases(text, HEDGING_WORDS);
+  if (hedges.length) {
+    score -= Math.min(15, hedges.length * 5);
+    reasons.push("hedging like \"" + hedges[0] + "\" weakens the claim");
+  }
+  var jargon = findPhrases(text, JARGON_WORDS);
+  if (jargon.length) {
+    score -= Math.min(24, jargon.length * 8);
+    reasons.push("jargon like \"" + jargon[0] + "\" makes readers work");
+  }
+  var avgLen = wordCount ? ctx.words.join("").length / wordCount : 0;
+  if (avgLen > 5.8) { score -= 10; reasons.push("the words themselves are heavy"); }
+  else if (avgLen > 5.2) score -= 5;
+  else if (avgLen >= 3.6 && avgLen <= 5.0 && wordCount >= 4) score += 6;
+  var shouty = text.split(/\s+/).filter(function (w) { return w.length >= 4 && w === w.toUpperCase() && /[A-Z]/.test(w); });
+  if (shouty.length) { score -= 8; reasons.push("all-caps words read as shouting"); }
+  if ((text.match(/!/g) || []).length > 1) score -= 6;
+  var why;
+  if (score >= 75) why = "Easy to grasp in one pass" + (reasons.length ? ", " + reasons[0] : "") + ".";
+  else if (score >= 50) why = "Readable, but " + (reasons[reasons.length - 1] || "it could be tighter") + ".";
+  else why = "Hard work to read: " + (reasons[reasons.length - 1] || "it needs a trim") + ".";
+  return { score: clamp(score), why: why, fillers: fillers, hedges: hedges, jargon: jargon };
+}
+
+function scoreSpecificity(text, ctx) {
+  var score = 18;
+  var reasons = [];
+  var nums = ctx.numbers;
+  if (nums.length >= 1) { score += 22; reasons.push("the number " + nums[0] + " makes it concrete"); }
+  if (nums.length >= 2) score += 14;
+  if (nums.length >= 3) score += 8;
+  if (/[$€£₹]\s?\d/.test(text) || /\b\d+\s?(dollars|rupees|usd|inr)\b/i.test(text)) {
+    score += 16; reasons.push("a money amount grounds it in reality");
+  }
+  if (/%/.test(text)) { score += 14; reasons.push("the percentage is measurable"); }
+  var timeFound = findPhrases(text, TIME_UNITS);
+  if (timeFound.length && (nums.length || /daily|weekly|monthly|tonight/i.test(text))) {
+    score += 12; reasons.push("the timeframe makes it believable");
+  }
+  if (/\bday\s+\d+/i.test(text)) score += 10;
+  if (/\bdaily\b/i.test(text)) score += 6;
+  var tools = findPhrases(text, TOOL_WORDS);
+  if (tools.length) { score += Math.min(18, tools.length * 12); reasons.push("naming " + tools[0] + " signals real experience"); }
+  var proper = text.split(/\s+/).slice(1).filter(function (w) { return /^[A-Z][a-z]{2,}/.test(w); });
+  if (proper.length) score += 8;
+  var concrete = findPhrases(text, CONCRETE_WORDS);
+  if (concrete.length) score += Math.min(15, concrete.length * 5);
+  if (/\byour\s+[a-z]+/i.test(text)) score += 8;
+  var vague = findPhrases(text, VAGUE_WORDS);
+  if (vague.length) {
+    score -= Math.min(18, vague.length * 6);
+    reasons.push("vague words like \"" + vague[0] + "\" could mean anything");
+  }
+  if (!nums.length && !tools.length) reasons.push("no number, tool or named detail to hold on to");
+  var why;
+  if (score >= 70) why = "Very concrete because " + (reasons[0] || "the details are named") + ".";
+  else if (score >= 45) why = "Some concrete detail, but " + (reasons[reasons.length - 1] || "one number would sharpen it") + ".";
+  else why = "Too abstract: " + (reasons[reasons.length - 1] || "nothing specific to picture") + ".";
+  return { score: clamp(score), why: why, vague: vague, tools: tools };
+}
+
+function scoreStakes(text, ctx, platform) {
+  var score = 20;
+  var reasons = [];
+  var loss = findPhrases(text, LOSS_WORDS);
+  var gain = findPhrases(text, GAIN_WORDS);
+  if (loss.length) {
+    score += Math.min(33, loss.length * 11);
+    reasons.push("\"" + loss[0] + "\" names what the reader could lose");
+  }
+  if (gain.length) {
+    score += Math.min(33, gain.length * 11);
+    reasons.push("\"" + gain[0] + "\" names what the reader could gain");
+  }
+  if (findPhrases(text, DRAMATIC_WORDS).length) {
+    score += 12; reasons.push("the consequence feels real, not theoretical");
+  }
+  if (/\byou(r)?\b/i.test(text)) { score += 14; reasons.push("it speaks straight to the reader"); }
+  if (findPhrases(text, URGENCY_WORDS).length) { score += 9; reasons.push("there is a reason to care now"); }
+  if (/\bI\b/.test(text) && ctx.numbers.length) { score += 8; reasons.push("a lived result backs the claim"); }
+  if (/(is lying|you are wrong|your .+ is (broken|wrong|lying|killing))/i.test(text)) {
+    score += 10; reasons.push("it puts the reader's own numbers in question");
+  }
+  if (platform === PLATFORMS.coldemail && findPhrases(text, HYPE_WORDS).length) {
+    score -= 16; reasons.push("hype in a cold email reads as spam, not stakes");
+  }
+  if (!loss.length && !gain.length) reasons.push("no cost of ignoring it and no gain for reading");
+  var why;
+  if (score >= 70) why = "High stakes because " + (reasons[0] || "the reader has something to lose") + ".";
+  else if (score >= 45) why = "Some stakes, but " + (reasons[reasons.length - 1] || "the payoff could be named") + ".";
+  else why = "Low stakes: " + (reasons[reasons.length - 1] || "nothing rides on reading it") + ".";
+  return { score: clamp(score), why: why, loss: loss, gain: gain };
+}
+
+var STOPWORDS = {};
+("a an the and or but if then else when while of at by for with about into through after over between out against during without before under around among i me my we our you your he she it its they them this that these those am is are was were be been being have has had do does did will would shall should can could may might must to from in on as so than too very just how why what which who whom whose where here there all any both each few more most other some such no nor not only own same s t don now check new video post content article update announcement thing things stuff tips tricks tip trick way ways get got make made using use used one two first really actually basically literally simply quite rather somewhat maybe perhaps probably possibly nearly almost killed killing lying grew posted posting growing making getting doing sharing announcing excited thrilled updates day days week weeks month months year years daily weekly monthly tonight today tomorrow yesterday stop quietly silently never nobody truth secret secrets mistake mistakes warning instead rather").split(" ").forEach(function (w) { STOPWORDS[w] = true; });
+
+function extractTopic(text) {
+  var cleaned = text.toLowerCase().replace(/[^a-z0-9\s-]/g, " ");
+  var words = cleaned.split(/\s+/).filter(function (w) {
+    return w.length > 2 && !STOPWORDS[w] && !/^\d+$/.test(w) && JARGON_WORDS.indexOf(w) === -1 && VAGUE_WORDS.indexOf(w) === -1;
+  });
+  if (!words.length) return "";
+  var personNouns = ["subscribers","followers","customers","clients","readers","viewers","leads","users","students"];
+  if (words.length >= 2 && personNouns.indexOf(words[words.length - 1]) !== -1) {
+    words = words.slice(0, -1);
+  }
+  var topicWords = words.slice(-3);
+  if (topicWords.length === 3 && words.length > 3) topicWords = words.slice(-2);
+  return topicWords.join(" ");
+}
+
+function capitalise(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+function buildRewrites(text, ctx) {
+  var topic = extractTopic(text);
+  var topicLabel = topic || "your next post";
+  var number = ctx.numbers.length ? ctx.numbers[0].replace(/,/g, "") : null;
+  var timeMatch = text.match(/(\d[\d,]*)\s*(days?|weeks?|months?|years?|hours?|minutes?)/i);
+  var span = timeMatch ? timeMatch[1] + " " + timeMatch[2].toLowerCase() : "30 days";
+  var dayMatch = text.match(/\bday\s+(\d+)/i);
+
+  var curiosity, specific, bold;
+  if (dayMatch && topic) {
+    curiosity = "Day " + dayMatch[1] + " nearly ended my " + topic + ". Nobody warned me about this part.";
+  } else if (topic) {
+    curiosity = "The " + topic + " mistake nobody warns you about";
+  } else {
+    curiosity = "Nobody warns you about this part. It changes everything.";
+  }
+  if (topic) {
+    specific = "What " + span + " taught me about my " + topic;
+  } else if (number) {
+    specific = number + " lessons I learned the hard way, so you do not have to";
+  } else {
+    specific = "3 mistakes that are quietly costing you readers";
+  }
+  if (topic) {
+    bold = "Stop guessing about your " + topic + ". The data says otherwise.";
+  } else {
+    bold = "Stop guessing. The data says otherwise.";
+  }
+  return [
+    { style: "Curiosity gap", text: capitalise(curiosity) },
+    { style: "Specific number", text: capitalise(specific) },
+    { style: "Bold claim", text: capitalise(bold) }
+  ];
+}
+
+function buildCuts(text, ctx, platform, parts) {
+  var cuts = [];
+  var trimmed = text.trim();
+  var len = trimmed.length;
+  function add(msg, good) { cuts.push({ text: msg, good: !!good }); }
+
+  var opener = trimmed.match(GENERIC_OPENERS);
+  if (opener) add("Cut the opener \u201C" + opener[0].trim() + "\u201D. It announces the post instead of teasing it. Start with the payoff or the problem.");
+  if (parts.clarity.fillers.length) add("Cut filler: " + parts.clarity.fillers.map(function (f) { return "\u201C" + f + "\u201D"; }).join(", ") + ". These words add length and remove force.");
+  if (parts.clarity.hedges.length) add("Drop the hedging: " + parts.clarity.hedges.map(function (f) { return "\u201C" + f + "\u201D"; }).join(", ") + ". State it plainly or do not state it.");
+  if (parts.clarity.jargon.length) add("Replace jargon: " + parts.clarity.jargon.map(function (f) { return "\u201C" + f + "\u201D"; }).join(", ") + ". Say the plain-English version a reader would use.");
+  if (parts.specificity.vague.length) add("Vague words are doing no work: " + parts.specificity.vague.map(function (f) { return "\u201C" + f + "\u201D"; }).join(", ") + ". Swap each one for a number, a name or a result.");
+  if (len > platform.sweetMax) add("Too long for " + platform.label.toLowerCase() + ": " + len + " characters against a sweet spot of " + platform.sweetMin + " to " + platform.sweetMax + ". The end will get truncated, so move the payoff earlier.");
+  if (len > 0 && len < platform.sweetMin * 0.6) add("Very short for " + platform.label.toLowerCase() + " at " + len + " characters. Add one concrete detail so it does not read as thin.");
+  if (!ctx.numbers.length) add("No number anywhere. One real figure, a timeframe, a count, a percentage, makes a hook instantly more believable.");
+  if (!/\byou(r)?\b/i.test(text) && !parts.stakes.loss.length && !parts.stakes.gain.length) add("No stakes for the reader. Name what they lose by scrolling or gain by stopping, ideally with the word \u201Cyou\u201D.");
+  var shouty = trimmed.split(/\s+/).filter(function (w) { return w.length >= 4 && w === w.toUpperCase() && /[A-Z]/.test(w); });
+  if (shouty.length) add("All-caps shouting: " + shouty.slice(0, 3).map(function (w) { return "\u201C" + w + "\u201D"; }).join(", ") + ". Lowercase reads as confidence, caps reads as spam.");
+  var hashtags = (text.match(/#\w+/g) || []);
+  if (hashtags.length > 2) add(hashtags.length + " hashtags in the first line buries the hook. Keep at most two, or move them to the end of the post.");
+  if (hashtags.length && (platform === PLATFORMS.newsletter || platform === PLATFORMS.coldemail)) add("Hashtags do not belong in a " + platform.label.toLowerCase() + ". Remove " + hashtags.join(", ") + ".");
+  if ((text.match(/!/g) || []).length > 1) add("Multiple exclamation marks signal hype. One strong claim beats three loud ones.");
+  var passive = trimmed.match(/\b(was|were|is|are|been|be)\s+(\w+ed)\b/i);
+  if (passive) add("Passive voice hint: \u201C" + passive[0] + "\u201D. Put a person in front of the verb and the line gets energy.");
+  if (platform === PLATFORMS.coldemail && findPhrases(text, HYPE_WORDS).length) add("Hype in a cold email triggers spam filters and delete buttons. Lead with a specific observation about them instead.");
+  var repeated = trimmed.toLowerCase().match(/\b(\w+)\s+\1\b/);
+  if (repeated) add("Repeated word: \u201C" + repeated[0] + "\u201D. Small typos cost trust in the first line.");
+
+  if (!cuts.length) add("Nothing obvious to cut. This line is tight. Test one variant with a stronger number or a sharper contrast word.", true);
+  return cuts.slice(0, 6);
+}
+
+function verdictFor(score) {
+  if (score >= 85) return { title: "Scroll-stopper.", sub: "This earns the stop. Post it as written and spend your energy on the second line." };
+  if (score >= 70) return { title: "Strong hook.", sub: "This should perform. One small sharpening from the list below could push it further." };
+  if (score >= 55) return { title: "Solid, needs a sharper edge.", sub: "The bones are good. Cut the weak words and add one concrete detail to lift it." };
+  if (score >= 40) return { title: "Easy to scroll past.", sub: "Nothing here forces a stop yet. Work through the cuts, then try a rewrite." };
+  return { title: "Invisible. Rewrite the opener.", sub: "As written, most readers will never see the rest. Start from one of the rewrites below." };
+}
+
+function analyzeHook(text, platformKey) {
+  var platform = PLATFORMS[platformKey] || PLATFORMS.x;
+  var clean = (text || "").trim();
+  var ctx = { words: wordsOf(clean), numbers: numbersIn(clean) };
+  var parts = {
+    curiosity: scoreCuriosity(clean, ctx),
+    clarity: scoreClarity(clean, ctx, platform),
+    specificity: scoreSpecificity(clean, ctx),
+    stakes: scoreStakes(clean, ctx, platform)
+  };
+  var overall = clamp(
+    parts.curiosity.score * platform.weights.curiosity +
+    parts.clarity.score * platform.weights.clarity +
+    parts.specificity.score * platform.weights.specificity +
+    parts.stakes.score * platform.weights.stakes
+  );
+  var verdict = verdictFor(overall);
+  return {
+    text: clean,
+    platformKey: platformKey,
+    platform: platform,
+    overall: overall,
+    verdict: verdict.title,
+    verdictSub: verdict.sub,
+    sub: parts,
+    cuts: buildCuts(clean, ctx, platform, parts),
+    rewrites: buildRewrites(clean, ctx),
+    topic: extractTopic(clean)
+  };
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { analyzeHook: analyzeHook, PLATFORMS: PLATFORMS, extractTopic: extractTopic };
+}
+
+/* ============================================================
+   UI wiring (browser only)
+   ============================================================ */
+if (typeof document !== "undefined") {
+  var EXAMPLES = [
+    { tag: "Weak", platform: "x", text: "Check out my new video about marketing tips" },
+    { tag: "Strong", platform: "youtube", text: "I posted daily for 90 days. Day 47 nearly killed the channel." },
+    { tag: "Medium", platform: "linkedin", text: "How I grew my newsletter to 1,000 subscribers in 6 months" },
+    { tag: "Subject", platform: "newsletter", text: "Your open rate is lying to you" },
+    { tag: "Cold email", platform: "coldemail", text: "Quick question about your pricing page" }
+  ];
+
+  var SUB_META = [
+    { key: "curiosity", name: "Curiosity", icon: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v3l2 2"/>' },
+    { key: "clarity", name: "Clarity", icon: '<path d="M4 6h16M4 12h10M4 18h13"/>' },
+    { key: "specificity", name: "Specificity", icon: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>' },
+    { key: "stakes", name: "Stakes", icon: '<path d="M12 2v20M17 6.5c-.8-1.2-2.6-2-5-2-3 0-5 1.6-5 3.8 0 5.4 10 2.9 10 7.9 0 2.2-2 3.8-5 3.8-2.4 0-4.2-.8-5-2"/>' }
+  ];
+
+  var input = document.getElementById("hook-input");
+  var platformsEl = document.getElementById("platforms");
+  var examplesEl = document.getElementById("examples");
+  var lastResult = null;
+
+  Object.keys(PLATFORMS).forEach(function (key, i) {
+    var wrap = document.createElement("span");
+    var radio = document.createElement("input");
+    radio.type = "radio"; radio.name = "platform"; radio.value = key;
+    radio.id = "platform-" + key;
+    if (i === 0) radio.checked = true;
+    var label = document.createElement("label");
+    label.htmlFor = radio.id;
+    label.textContent = PLATFORMS[key].label;
+    wrap.appendChild(radio); wrap.appendChild(label);
+    platformsEl.appendChild(wrap);
+    radio.addEventListener("change", updateCount);
+  });
+
+  EXAMPLES.forEach(function (ex) {
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "chip";
+    var tag = document.createElement("span");
+    tag.className = "tag"; tag.textContent = ex.tag;
+    btn.appendChild(tag);
+    btn.appendChild(document.createTextNode(ex.text));
+    btn.addEventListener("click", function () {
+      input.value = ex.text;
+      var radio = document.getElementById("platform-" + ex.platform);
+      if (radio) radio.checked = true;
+      updateCount();
+      runTest();
+    });
+    examplesEl.appendChild(btn);
+  });
+
+  function currentPlatformKey() {
+    var checked = document.querySelector('input[name="platform"]:checked');
+    return checked ? checked.value : "x";
+  }
+
+  function updateCount() {
+    var text = input.value;
+    var platform = PLATFORMS[currentPlatformKey()];
+    var chars = text.trim().length;
+    var words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    document.getElementById("char-count").textContent = chars;
+    document.getElementById("word-count").textContent = words;
+    var sweet = document.getElementById("sweet-spot");
+    var base = platform.label + " sweet spot: " + platform.sweetMin + " to " + platform.sweetMax + " characters.";
+    if (chars === 0) { sweet.textContent = base; sweet.className = ""; }
+    else if (chars >= platform.sweetMin && chars <= platform.sweetMax) { sweet.textContent = base + " You are in it."; sweet.className = "sweet"; }
+    else if (chars > platform.sweetMax) { sweet.textContent = base + " You are " + (chars - platform.sweetMax) + " over."; sweet.className = "over"; }
+    else { sweet.textContent = base + " A little short."; sweet.className = "over"; }
+  }
+  input.addEventListener("input", updateCount);
+  updateCount();
+
+  function scoreColor(score) {
+    if (score >= 70) return "var(--lime)";
+    if (score >= 45) return "var(--amber)";
+    return "var(--red)";
+  }
+
+  function copyText(text, done) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+
+  function showToast(msg) {
+    var toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(function () { toast.classList.remove("show"); }, 2400);
+  }
+
+  function runTest() {
+    var text = input.value.trim();
+    if (!text) {
+      input.focus();
+      input.style.borderColor = "var(--amber)";
+      setTimeout(function () { input.style.borderColor = ""; }, 1400);
+      return;
+    }
+    var result = analyzeHook(text, currentPlatformKey());
+    lastResult = result;
+
+    var resultsEl = document.getElementById("results");
+    resultsEl.classList.remove("show");
+    void resultsEl.offsetWidth;
+    resultsEl.classList.add("show");
+
+    document.getElementById("verdict").textContent = result.verdict;
+    document.getElementById("verdict-sub").textContent = result.verdictSub + " " + result.platform.note;
+    document.getElementById("tested-text").textContent = result.text;
+    document.getElementById("tested-meta").textContent =
+      result.platform.label + " · " + result.text.length + " characters · " +
+      result.text.split(/\s+/).length + " words";
+    document.getElementById("ring-wrap").setAttribute("aria-label", "Overall hook score " + result.overall + " out of 100");
+
+    var circumference = 2 * Math.PI * 96;
+    var ring = document.getElementById("ring-value");
+    ring.style.strokeDasharray = circumference;
+    ring.style.strokeDashoffset = circumference;
+    ring.style.stroke = scoreColor(result.overall);
+    var scoreEl = document.getElementById("ring-score");
+    scoreEl.textContent = "0";
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        ring.style.strokeDashoffset = circumference * (1 - result.overall / 100);
+        var start = null;
+        function tick(ts) {
+          if (!start) start = ts;
+          var p = Math.min(1, (ts - start) / 1000);
+          scoreEl.textContent = Math.round(result.overall * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    });
+
+    var subsEl = document.getElementById("subs");
+    subsEl.innerHTML = "";
+    SUB_META.forEach(function (meta) {
+      var part = result.sub[meta.key];
+      var card = document.createElement("div");
+      card.className = "sub";
+      card.innerHTML =
+        '<div class="sub-head"><span class="sub-name">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + meta.icon + "</svg>" +
+        meta.name + '</span><span class="sub-score">' + part.score + "</span></div>" +
+        '<div class="bar"><div class="bar-fill"></div></div>' +
+        '<p class="sub-why"></p>';
+      card.querySelector(".sub-why").textContent = part.why;
+      var fill = card.querySelector(".bar-fill");
+      fill.style.background = scoreColor(part.score);
+      subsEl.appendChild(card);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { fill.style.width = part.score + "%"; });
+      });
+    });
+
+    var cutList = document.getElementById("cut-list");
+    cutList.innerHTML = "";
+    result.cuts.forEach(function (cut) {
+      var li = document.createElement("li");
+      if (cut.good) li.className = "good";
+      var icon = cut.good
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
+      li.innerHTML = icon + "<span></span>";
+      li.querySelector("span").textContent = cut.text;
+      cutList.appendChild(li);
+    });
+
+    var rewritesEl = document.getElementById("rewrites");
+    rewritesEl.innerHTML = "";
+    result.rewrites.forEach(function (rw) {
+      var row = document.createElement("div");
+      row.className = "rewrite";
+      row.innerHTML = '<div><p class="style"></p><p class="text"></p></div>';
+      row.querySelector(".style").textContent = rw.style;
+      row.querySelector(".text").textContent = rw.text;
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "btn-copy";
+      btn.setAttribute("aria-label", "Copy rewrite: " + rw.text);
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy';
+      btn.addEventListener("click", function () {
+        copyText(rw.text, function () {
+          btn.lastChild.textContent = "Copied";
+          showToast("Rewrite copied.");
+          setTimeout(function () { btn.lastChild.textContent = "Copy"; }, 2000);
+        });
+      });
+      row.appendChild(btn);
+      rewritesEl.appendChild(row);
+    });
+
+    resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  document.getElementById("test-btn").addEventListener("click", runTest);
+  input.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") runTest();
+  });
+
+  document.getElementById("copy-result").addEventListener("click", function () {
+    if (!lastResult) return;
+    var r = lastResult;
+    var summary =
+      "My hook scored " + r.overall + "/100 on Hook Tester (" + r.platform.label + ")\n" +
+      "\"" + r.text + "\"\n" +
+      "Curiosity " + r.sub.curiosity.score + " · Clarity " + r.sub.clarity.score +
+      " · Specificity " + r.sub.specificity.score + " · Stakes " + r.sub.stakes.score + "\n" +
+      "Best rewrite: " + r.rewrites[0].text + "\n" +
+      "Test yours: Hook Tester, built during Merry Shipmas 2026";
+    copyText(summary, function () { showToast("Result copied. Paste it anywhere."); });
+  });
+}
+</script>
+</body>
+</html>
