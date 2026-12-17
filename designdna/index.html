@@ -196,7 +196,7 @@
           <button type="submit">Join the waitlist, free</button>
         </form>
         <p class="form-msg" id="form-msg" role="status"></p>
-        <p class="smallprint">Free to join. No spam. One email at launch, with founder pricing for waitlist members. Joining opens your email app for now, one tap to send.</p>
+        <p class="smallprint">Free to join. No spam. One email at launch, with founder pricing for waitlist members. </p>
 
         <div class="proof">
           <div><b>One click</b>It reads the page by itself</div>
@@ -324,7 +324,7 @@
         <button type="submit">Join the waitlist, free</button>
       </form>
       <p class="form-msg" id="form-msg-2" role="status"></p>
-      <p class="smallprint">Free to join. No spam. Joining opens your email app for now, one tap to send.</p>
+      <p class="smallprint">Free to join. No spam. </p>
     </div>
   </section>
 </main>
@@ -337,37 +337,23 @@
 </footer>
 
 <script>
-  // TALLY PLACEHOLDER: paste the free Tally form URL here once it exists,
-  // e.g. "https://tally.so/r/xxxxxx". Empty = honest mailto fallback below.
-  var TALLY_FORM_URL = "";
-  var WAITLIST_EMAIL = "partnerships@builderhustle.com";
-
-  function wireJoin(formId, inputId, msgId){
-    var form = document.getElementById(formId);
-    var input = document.getElementById(inputId);
-    var msg = document.getElementById(msgId);
-    form.addEventListener("submit", function(e){
+  var ENDPOINT="https://formsubmit.co/ajax/partnerships@builderhustle.com";
+  function wireJoin(formId,inputId,msgId){
+    var form=document.getElementById(formId),input=document.getElementById(inputId),msg=document.getElementById(msgId),btn=form.querySelector("button");
+    form.addEventListener("submit",async function(e){
       e.preventDefault();
-      var email = input.value.trim();
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-        msg.textContent = "That email does not look right. Check it and try again.";
-        msg.className = "form-msg err";
-        input.focus();
-        return;
-      }
-      if(TALLY_FORM_URL){
-        window.location.href = TALLY_FORM_URL + "?email=" + encodeURIComponent(email);
-        return;
-      }
-      var subject = encodeURIComponent("DesignDNA waitlist");
-      var body = encodeURIComponent("Hi Sahin,\n\nAdd me to the DesignDNA waitlist: " + email + "\n");
-      window.location.href = "mailto:" + WAITLIST_EMAIL + "?subject=" + subject + "&body=" + body;
-      msg.textContent = "Your email app should open now. Hit send and you are on the list.";
-      msg.className = "form-msg ok";
+      var email=input.value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent="That email does not look right. Check it and try again.";msg.className="form-msg err";input.focus();return;}
+      btn.disabled=true;btn.textContent="Joining...";msg.textContent="";msg.className="form-msg";
+      try{
+        var r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:email,_subject:"DesignDNA waitlist signup",message:"DesignDNA waitlist signup: "+email,source:"designdna-waitlist"})});
+        var d=await r.json().catch(()=>({}));
+        if(r.ok && (d.success===true||d.success==="true")){msg.textContent="You are on the list. One email at launch, founder pricing inside.";msg.className="form-msg ok";input.value="";btn.textContent="Joined ✓";}
+        else{throw new Error(d.message||"failed");}
+      }catch(err){msg.textContent="Could not join just now. Try again in a minute.";msg.className="form-msg err";btn.disabled=false;btn.textContent="Join the waitlist, free";}
     });
   }
-  wireJoin("join", "email", "form-msg");
-  wireJoin("join-2", "email-2", "form-msg-2");
+  wireJoin("join","email","form-msg");wireJoin("join-2","email-2","form-msg-2");
 </script>
 </body>
 </html>
