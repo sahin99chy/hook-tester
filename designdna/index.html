@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="version" content="3">
+<meta name="version" content="4">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DesignDNA — Copy any site's design system in one click</title>
 <meta name="description" content="DesignDNA is a Chrome extension that reads any website's real design system in one click: colors, fonts, spacing and button style. Export CSS, Tailwind, Figma tokens or a DESIGN.md for your AI. Join the free waitlist.">
-<link rel="icon" href="icon.png?v=3">
+<link rel="icon" href="icon.png?v=4">
 <meta property="og:title" content="DesignDNA — Copy any site's design system in one click">
 <meta property="og:description" content="Colors, fonts, spacing and button style, measured from the real page. Export for your site, Figma, or your AI. Waitlist open, free to join.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="popup.png?v=3">
+<meta property="og:image" content="popup.png?v=4">
 <style>
   :root{
     --ink:#111110; --soft:#5c5c58; --faint:#8a8a84;
@@ -164,7 +164,7 @@
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#"><img src="icon.png?v=3" alt="">DesignDNA</a>
+    <a class="brand" href="#"><img src="icon.png?v=4" alt="">DesignDNA</a>
     <nav class="nav-right">
       <a href="#how">How it works</a>
       <a href="#exports">Exports</a>
@@ -181,7 +181,7 @@
         <p class="eyebrow"><span class="dot"></span> Chrome extension · Waitlist open</p>
         <h1>Like how a site looks? Take its whole look.</h1>
         <p class="sub">DesignDNA reads any website's <strong>real design system</strong> in one click: colors, fonts, spacing and button style, explained in simple words. Export it for your site, Figma, or your AI.</p>
-        <!-- Email capture: FormSubmit AJAX to partnerships@builderhustle.com -->
+        <!-- Email capture: FormSubmit AJAX (activated, hash endpoint) -->
         <form class="join" id="join" novalidate>
           <label class="sr" for="email" style="position:absolute;left:-9999px">Your email</label>
           <input id="email" type="email" name="email" placeholder="Your email" autocomplete="email" required>
@@ -200,7 +200,7 @@
       <div>
         <div class="shot">
           <div class="shot-bar"><i></i><i></i><i></i><span>linear.app</span></div>
-          <img src="popup.png?v=3" alt="DesignDNA popup showing Linear's extracted design system: dark look, Inter Variable type, accent measured from the primary button, main colors with confidence labels" width="600" height="600">
+          <img src="popup.png?v=4" alt="DesignDNA popup showing Linear's extracted design system: dark look, Inter Variable type, accent measured from the primary button, main colors with confidence labels" width="600" height="600">
         </div>
         <p class="shot-cap">Real output on Linear. Accent <code>#E5E5E6</code> measured from the actual “Get started” button, not guessed from artwork.</p>
       </div>
@@ -323,13 +323,13 @@
 
 <footer>
   <div class="wrap foot">
-    <a class="brand" href="#"><img src="icon.png?v=3" alt="">DesignDNA</a>
+    <a class="brand" href="#"><img src="icon.png?v=4" alt="">DesignDNA</a>
     <p>Built by Sahin. DesignDNA runs on your device. Your email is only used for the launch message.</p>
   </div>
 </footer>
 
 <script>
-  var ENDPOINT="https://formsubmit.co/ajax/partnerships@builderhustle.com";
+  var ENDPOINT="https://formsubmit.co/ajax/2dc8dda99825dd37306b8238f1a54214";
   function wireJoin(formId,inputId,msgId){
     var form=document.getElementById(formId),input=document.getElementById(inputId),msg=document.getElementById(msgId),btn=form.querySelector("button");
     form.addEventListener("submit",async function(e){
@@ -338,7 +338,9 @@
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent="That email does not look right. Check it and try again.";msg.className="form-msg err";input.focus();return;}
       btn.disabled=true;btn.textContent="Joining...";msg.textContent="";msg.className="form-msg";
       try{
-        var r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:email,_subject:"DesignDNA waitlist signup",message:"DesignDNA waitlist signup: "+email,source:"designdna-waitlist",_captcha:"false",_template:"table"})});
+        var ctl=new AbortController();var timer=setTimeout(function(){ctl.abort();},8000);
+        var r=await fetch(ENDPOINT,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:email,_subject:"DesignDNA waitlist signup",message:"DesignDNA waitlist signup: "+email,source:"designdna-waitlist",_captcha:"false",_template:"table"})});
+        clearTimeout(timer);
         var d=await r.json().catch(()=>({}));
         if(r.ok && (d.success===true||d.success==="true")){msg.textContent="You are on the list. One email at launch, founder pricing inside.";msg.className="form-msg ok";input.value="";btn.textContent="Joined ✓";}
         else{throw new Error(d.message||"failed");}
