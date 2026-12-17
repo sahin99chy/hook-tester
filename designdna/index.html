@@ -338,7 +338,7 @@
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent="That email does not look right. Check it and try again.";msg.className="form-msg err";input.focus();return;}
       btn.disabled=true;btn.textContent="Joining...";msg.textContent="";msg.className="form-msg";
       try{
-        var r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:email,_subject:"DesignDNA waitlist signup",message:"DesignDNA waitlist signup: "+email,source:"designdna-waitlist"})});
+        var r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:email,_subject:"DesignDNA waitlist signup",message:"DesignDNA waitlist signup: "+email,source:"designdna-waitlist",_captcha:"false",_template:"table"})});
         var d=await r.json().catch(()=>({}));
         if(r.ok && (d.success===true||d.success==="true")){msg.textContent="You are on the list. One email at launch, founder pricing inside.";msg.className="form-msg ok";input.value="";btn.textContent="Joined ✓";}
         else{throw new Error(d.message||"failed");}
