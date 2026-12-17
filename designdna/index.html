@@ -2,14 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="version" content="3">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DesignDNA — Copy any site's design system in one click</title>
 <meta name="description" content="DesignDNA is a Chrome extension that reads any website's real design system in one click: colors, fonts, spacing and button style. Export CSS, Tailwind, Figma tokens or a DESIGN.md for your AI. Join the free waitlist.">
-<link rel="icon" href="icon.png">
+<link rel="icon" href="icon.png?v=3">
 <meta property="og:title" content="DesignDNA — Copy any site's design system in one click">
 <meta property="og:description" content="Colors, fonts, spacing and button style, measured from the real page. Export for your site, Figma, or your AI. Waitlist open, free to join.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="popup.png">
+<meta property="og:image" content="popup.png?v=3">
 <style>
   :root{
     --ink:#111110; --soft:#5c5c58; --faint:#8a8a84;
@@ -162,7 +164,7 @@
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#"><img src="icon.png" alt="">DesignDNA</a>
+    <a class="brand" href="#"><img src="icon.png?v=3" alt="">DesignDNA</a>
     <nav class="nav-right">
       <a href="#how">How it works</a>
       <a href="#exports">Exports</a>
@@ -179,17 +181,7 @@
         <p class="eyebrow"><span class="dot"></span> Chrome extension · Waitlist open</p>
         <h1>Like how a site looks? Take its whole look.</h1>
         <p class="sub">DesignDNA reads any website's <strong>real design system</strong> in one click: colors, fonts, spacing and button style, explained in simple words. Export it for your site, Figma, or your AI.</p>
-
-        <!--
-          EMAIL CAPTURE (placeholder, clearly):
-          Tally form is not created yet (no signup/spend done).
-          To go live properly: create a free Tally form, paste its URL into
-          TALLY_FORM_URL in the script at the bottom of this file, and the
-          button will send people there instead.
-          Until then, joining opens the visitor's own email app addressed to
-          partnerships@builderhustle.com, so no email is silently lost and
-          nothing is faked.
-        -->
+        <!-- Email capture: FormSubmit AJAX to partnerships@builderhustle.com -->
         <form class="join" id="join" novalidate>
           <label class="sr" for="email" style="position:absolute;left:-9999px">Your email</label>
           <input id="email" type="email" name="email" placeholder="Your email" autocomplete="email" required>
@@ -208,7 +200,7 @@
       <div>
         <div class="shot">
           <div class="shot-bar"><i></i><i></i><i></i><span>linear.app</span></div>
-          <img src="popup.png" alt="DesignDNA popup showing Linear's extracted design system: dark look, Inter Variable type, accent measured from the primary button, main colors with confidence labels" width="600" height="600">
+          <img src="popup.png?v=3" alt="DesignDNA popup showing Linear's extracted design system: dark look, Inter Variable type, accent measured from the primary button, main colors with confidence labels" width="600" height="600">
         </div>
         <p class="shot-cap">Real output on Linear. Accent <code>#E5E5E6</code> measured from the actual “Get started” button, not guessed from artwork.</p>
       </div>
@@ -331,7 +323,7 @@
 
 <footer>
   <div class="wrap foot">
-    <a class="brand" href="#"><img src="icon.png" alt="">DesignDNA</a>
+    <a class="brand" href="#"><img src="icon.png?v=3" alt="">DesignDNA</a>
     <p>Built by Sahin. DesignDNA runs on your device. Your email is only used for the launch message.</p>
   </div>
 </footer>
