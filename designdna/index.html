@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="version" content="4">
+<meta name="version" content="5">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DesignDNA — Copy any site's design system in one click</title>
 <meta name="description" content="DesignDNA is a Chrome extension that reads any website's real design system in one click: colors, fonts, spacing and button style. Export CSS, Tailwind, Figma tokens or a DESIGN.md for your AI. Join the free waitlist.">
-<link rel="icon" href="icon.png?v=4">
+<link rel="icon" href="icon.png?v=5">
 <meta property="og:title" content="DesignDNA — Copy any site's design system in one click">
 <meta property="og:description" content="Colors, fonts, spacing and button style, measured from the real page. Export for your site, Figma, or your AI. Waitlist open, free to join.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="popup.png?v=4">
+<meta property="og:image" content="popup.png?v=5">
 <style>
   :root{
     --ink:#111110; --soft:#5c5c58; --faint:#8a8a84;
@@ -53,7 +53,8 @@
 
   form.join{display:flex;gap:10px;margin-top:34px;max-width:480px}
   form.join input{
-    flex:1;min-width:0;height:50px;padding:0 16px;font-size:16px;color:var(--ink);
+    flex:1 1 auto;min-width:0;width:100%;height:54px;min-height:54px;padding:14px 18px;font-size:16px;line-height:1.25;color:var(--ink);
+    -webkit-appearance:none;appearance:none;
     border:1px solid #d8d8d2;border-radius:12px;background:#fff;outline:none;
     transition:border-color .15s, box-shadow .15s;font-family:inherit;
   }
@@ -88,8 +89,9 @@
   @media(max-width:880px){
     .hero{padding-top:52px;padding-bottom:56px}
     .hero-grid{grid-template-columns:1fr;gap:44px}
-    form.join{flex-direction:column}
-    form.join button{width:100%}
+    form.join{flex-direction:column;gap:12px}
+    form.join input{flex:none;width:100%;height:56px;min-height:56px;padding:15px 18px}
+    form.join button{flex:none;width:100%;height:56px;min-height:56px;padding:15px 22px}
   }
 
   /* Sections */
@@ -164,7 +166,7 @@
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#"><img src="icon.png?v=4" alt="">DesignDNA</a>
+    <a class="brand" href="#"><img src="icon.png?v=5" alt="">DesignDNA</a>
     <nav class="nav-right">
       <a href="#how">How it works</a>
       <a href="#exports">Exports</a>
@@ -181,7 +183,7 @@
         <p class="eyebrow"><span class="dot"></span> Chrome extension · Waitlist open</p>
         <h1>Like how a site looks? Take its whole look.</h1>
         <p class="sub">DesignDNA reads any website's <strong>real design system</strong> in one click: colors, fonts, spacing and button style, explained in simple words. Export it for your site, Figma, or your AI.</p>
-        <!-- Email capture: FormSubmit AJAX (activated, hash endpoint) -->
+        <!-- Email capture: FormSubmit AJAX (activated address) + native POST fallback -->
         <form class="join" id="join" novalidate>
           <label class="sr" for="email" style="position:absolute;left:-9999px">Your email</label>
           <input id="email" type="email" name="email" placeholder="Your email" autocomplete="email" required>
@@ -200,7 +202,7 @@
       <div>
         <div class="shot">
           <div class="shot-bar"><i></i><i></i><i></i><span>linear.app</span></div>
-          <img src="popup.png?v=4" alt="DesignDNA popup showing Linear's extracted design system: dark look, Inter Variable type, accent measured from the primary button, main colors with confidence labels" width="600" height="600">
+          <img src="popup.png?v=5" alt="DesignDNA popup showing Linear's extracted design system: dark look, Inter Variable type, accent measured from the primary button, main colors with confidence labels" width="600" height="600">
         </div>
         <p class="shot-cap">Real output on Linear. Accent <code>#E5E5E6</code> measured from the actual “Get started” button, not guessed from artwork.</p>
       </div>
@@ -323,13 +325,13 @@
 
 <footer>
   <div class="wrap foot">
-    <a class="brand" href="#"><img src="icon.png?v=4" alt="">DesignDNA</a>
+    <a class="brand" href="#"><img src="icon.png?v=5" alt="">DesignDNA</a>
     <p>Built by Sahin. DesignDNA runs on your device. Your email is only used for the launch message.</p>
   </div>
 </footer>
 
 <script>
-  var ENDPOINT="https://formsubmit.co/ajax/2dc8dda99825dd37306b8238f1a54214";
+  var ENDPOINT="https://formsubmit.co/ajax/partnerships@builderhustle.com";var POST_ENDPOINT="https://formsubmit.co/partnerships@builderhustle.com";
   function wireJoin(formId,inputId,msgId){
     var form=document.getElementById(formId),input=document.getElementById(inputId),msg=document.getElementById(msgId),btn=form.querySelector("button");
     form.addEventListener("submit",async function(e){
@@ -339,12 +341,24 @@
       btn.disabled=true;btn.textContent="Joining...";msg.textContent="";msg.className="form-msg";
       try{
         var ctl=new AbortController();var timer=setTimeout(function(){ctl.abort();},8000);
-        var r=await fetch(ENDPOINT,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:email,_subject:"DesignDNA waitlist signup",message:"DesignDNA waitlist signup: "+email,source:"designdna-waitlist",_captcha:"false",_template:"table"})});
+        var r=await fetch(ENDPOINT,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:email,_subject:"DesignDNA waitlist signup",message:"DesignDNA waitlist signup: "+email,source:"designdna-waitlist",_url:location.href,_captcha:"false",_template:"table"})});
         clearTimeout(timer);
         var d=await r.json().catch(()=>({}));
         if(r.ok && (d.success===true||d.success==="true")){msg.textContent="You are on the list. One email at launch, founder pricing inside.";msg.className="form-msg ok";input.value="";btn.textContent="Joined ✓";}
         else{throw new Error(d.message||"failed");}
-      }catch(err){msg.textContent="Could not join just now. Try again in a minute.";msg.className="form-msg err";btn.disabled=false;btn.textContent="Join the waitlist, free";}
+      }catch(err){
+        // Fallback: native form POST (no CORS) into a hidden iframe
+        try{
+          var fr=document.createElement("iframe");fr.name="fs-fallback";fr.style.display="none";document.body.appendChild(fr);
+          var f=document.createElement("form");f.method="POST";f.action=POST_ENDPOINT;f.target="fs-fallback";f.style.display="none";
+          var fields={email:email,_subject:"DesignDNA waitlist signup",message:"DesignDNA waitlist signup: "+email,source:"designdna-waitlist",_captcha:"false",_template:"table",_url:location.href};
+          for(var k in fields){var i=document.createElement("input");i.type="hidden";i.name=k;i.value=fields[k];f.appendChild(i);}
+          document.body.appendChild(f);
+          var done=false;var finish=function(){if(done)return;done=true;msg.textContent="You are on the list. One email at launch, founder pricing inside.";msg.className="form-msg ok";input.value="";btn.textContent="Joined \u2713";};
+          fr.onload=function(){setTimeout(finish,600);};
+          f.submit();setTimeout(finish,5000);
+        }catch(e2){msg.textContent="Could not join just now. Try again in a minute.";msg.className="form-msg err";btn.disabled=false;btn.textContent="Join the waitlist, free";}
+      }
     });
   }
   wireJoin("join","email","form-msg");wireJoin("join-2","email-2","form-msg-2");
